@@ -1,6 +1,7 @@
 from importlib.metadata import entry_points
 from node.utils import UNSET
 from zope.deferredimport import deprecated
+import html
 import json
 import logging
 import re
@@ -137,6 +138,38 @@ class Tag:
         self.translate = translate
         self.encoding = 'utf-8'
 
+    def _translated_text(self, value):
+        value = self.translate(value)
+        if isinstance(value, str):
+            return value
+        if isinstance(value, bytes):
+            return value.decode(self.encoding)
+        return str(value)
+
+    def escape(self, value):
+        """Translate value and escape it for usage as HTML text content.
+
+        Inner content passed to ``__call__`` is not escaped since it might
+        be rendered markup, renderers call this method for values.
+
+        :param value: Text content, might be a translation string or bytes.
+        :return: The escaped string.
+        """
+        return html.escape(self._translated_text(value), quote=False)
+
+    def _quoted_attribute(self, name, value):
+        # NOTE: data attributes are enclosed in single quotes, since this makes
+        # passing json lists possible. jQuery only recognizes JSON lists in
+        # data attributes as such, if they are enclosed in single quotes,
+        # because the JSON standard requires string values to be enclosed in
+        # double quotes.
+        value = self.escape(value)
+        if 'data-' in name:
+            value = value.replace("'", '&#x27;')
+            return f"{name}='{value}'"
+        value = value.replace('"', '&quot;')
+        return f'{name}="{value}"'
+
     def __call__(self, tag_name, *inners, **attributes):
         """Generates some xml/html tag.
 
@@ -148,7 +181,7 @@ class Tag:
 
         ``attributes``
             attributes of the tag, leading or trailing ``_`` underscores are
-            omitted from keywords.
+            omitted from keywords. Values get escaped.
 
         Example::
 
@@ -161,37 +194,11 @@ class Tag:
         for key, value in attributes.items():
             if value is None or value is UNSET:
                 continue
-            value = self.translate(value)
-            if not isinstance(value, str):
-                if isinstance(value, bytes):
-                    value = value.decode(self.encoding)
-                else:
-                    value = str(value)
-            cl.append((key.strip('_'), value))
+            cl.append(self._quoted_attribute(key.strip('_'), value))
         attributes = ''
-        # NOTE: data attributes are enclosed in single quotes, since this makes
-        # passing json lists possible. jQuery only recognizes JSON lists in
-        # data attributes as such, if they are enclosed in single quotes,
-        # because the JSON standard requires string values to be enclosed in
-        # double quotes.
         if cl:
-            attributes = list()
-            for attr in cl:
-                if 'data-' in attr[0]:
-                    attributes.append("{}='{}'".format(*attr))
-                else:
-                    attributes.append('{}="{}"'.format(*attr))
-            attributes = ' {}'.format(' '.join(sorted(attributes)))
-        cl = list()
-        for inner in inners:
-            inner = self.translate(inner)
-            if not isinstance(inner, str):
-                # XXX: inner = str(inner).decode(self.encoding)
-                if isinstance(inner, bytes):
-                    inner = inner.decode(self.encoding)
-                else:
-                    inner = str(inner)
-            cl.append(inner)
+            attributes = ' {}'.format(' '.join(sorted(cl)))
+        cl = [self._translated_text(inner) for inner in inners]
         if not cl:
             return '<{name}{attrs} />'.format(
                 **{

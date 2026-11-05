@@ -166,13 +166,14 @@ def error_renderer(widget, data):
     tag = data.tag
     msgs = ''
     for error in data.errors:
+        message = tag.escape(error.msg)
         message_tag = attr_value('message_tag', widget, data)
         if message_tag:
             msgs += tag(
-                message_tag, error.msg, class_=attr_value('message_class', widget, data)
+                message_tag, message, class_=attr_value('message_class', widget, data)
             )
         else:
-            msgs += tag.translate(error.msg)
+            msgs += message
     attrs = dict(class_=cssclasses(widget, data))
     elem_tag = attr_value('tag', widget, data)
     position = attr_value('position', widget, data)

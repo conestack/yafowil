@@ -77,7 +77,7 @@ class TestDatatypes(YafowilTestCase):
         from yafowil.datatypes import DatatypeConverter
 
         converter = DatatypeConverter()
-        self.assertEqual(converter.to_form('"quoted"'), '&quot;quoted&quot;')
+        self.assertEqual(converter.to_form('"quoted"'), '"quoted"')
 
         converter = DatatypeConverter(int)
         self.assertEqual(converter.to_form(1), '1')

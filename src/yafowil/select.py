@@ -99,7 +99,7 @@ def select_block_edit_renderer(widget, data, custom_attrs={}):
         }
         if disabled and disabled is not True and vval in disabled:
             attrs['disabled'] = 'disabled'
-        optiontags.append(data.tag('option', term, **attrs))
+        optiontags.append(data.tag('option', data.tag.escape(term), **attrs))
     autofocus = attr_value('autofocus', widget, data) and 'autofocus' or None
     required = attr_value('required', widget, data) and 'required' or None
     block_class = attr_value('block_class', widget, data)
@@ -178,7 +178,7 @@ def select_cb_edit_renderer(widget, data, custom_attrs={}):
         inputtag = data.tag('input', **input_attrs)
         label_attrs = dict(for_=input_attrs['id'], _class=label_class)
         item = generic_positional_rendering_helper(
-            'label', term, label_attrs, inputtag, label_pos, data.tag
+            'label', data.tag.escape(term), label_attrs, inputtag, label_pos, data.tag
         )
         item_wrapper = data.tag(
             item_tag,
@@ -265,7 +265,7 @@ def select_display_renderer(widget, data):
     for key in value:
         content += data.tag(
             'li',
-            vocab.get(key, key),
+            data.tag.escape(vocab.get(key, key)),
             **{'class_': attr_value('display_item_class', widget, data)},
         )
     return data.tag('ul', content, **attrs)

@@ -36,7 +36,7 @@ def lines_edit_renderer(widget, data):
         value = ''
     else:
         value = '\n'.join(value)
-    return tag('textarea', value, **area_attrs)
+    return tag('textarea', tag.escape(value), **area_attrs)
 
 
 @managedprops('class', 'data')
@@ -55,7 +55,7 @@ def lines_display_renderer(widget, data):
     attrs.update(as_data_attrs(attr_value('data', widget, data)))
     content = ''
     for line in value:
-        content += data.tag('li', line)
+        content += data.tag('li', data.tag.escape(line))
     return data.tag('ul', content, **attrs)
 
 

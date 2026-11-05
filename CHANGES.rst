@@ -5,7 +5,29 @@ History
 4.1.1 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- ``Tag`` encodes attribute values after translating them: ``&``, ``<``, ``>``
+  and the delimiting quote. Values an application encodes upfront get encoded
+  twice now, this also applies to attribute values containing entities, e.g. a
+  ``href`` with ``&amp;``. ``DatatypeConverter.to_form`` no longer replaces
+  ``"``.
+  [rnix]
+
+- Translation strings used as value of an input get translated. They lost their
+  domain and rendered the message id before.
+  [rnix]
+
+- Add ``Tag.escape``, it translates a value and encodes it for usage as text
+  content. Inner content passed to ``Tag`` stays as it is since it might be
+  rendered markup, so custom renderers need to call ``Tag.escape`` for values.
+  [rnix]
+
+- Encode values rendered as text content: ``textarea`` and ``lines``, the value
+  of the generic display renderer, vocabulary terms of ``select``, ``checkbox``
+  in display mode with format ``string``, filename, mimetype and option terms of
+  ``file`` and the message of ``error``. ``label``, ``help``, the text of ``tag``
+  and a callable ``template`` stay as they are, they might contain markup on
+  purpose and must not be filled with user data.
+  [rnix]
 
 
 4.1.0 (2026-10-31)

@@ -64,7 +64,7 @@ def textarea_renderer(widget, data, custom_attrs={}):
     value = fetch_value(widget, data)
     if value is None:
         value = ''
-    return tag('textarea', value, **area_attrs)
+    return tag('textarea', tag.escape(value), **area_attrs)
 
 
 factory.register(

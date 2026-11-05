@@ -47,7 +47,7 @@ class DatatypeConverter:
         """Convert given value to unicode string for rendering."""
         if not isinstance(value, str):
             value = f'{value}'
-        return value.replace('"', '&quot;')
+        return value
 
 
 class BytesDatatypeConverter(DatatypeConverter):

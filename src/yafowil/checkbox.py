@@ -74,7 +74,7 @@ def checkbox_display_renderer(widget, data):
     value = fetch_value(widget, data)
     fmt = attr_value('format', widget, data)
     if fmt == 'string' and bool(value):
-        content = value
+        content = data.tag.escape(value)
     else:
         vocab = dict(vocabulary(attr_value('vocabulary', widget, data, [])))
         # XXX: value might be 'True' Looks odd.

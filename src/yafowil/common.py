@@ -1,4 +1,5 @@
 from node.utils import UNSET
+from numbers import Number
 from yafowil.base import ExtractionError
 from yafowil.base import factory
 from yafowil.base import fetch_value
@@ -182,10 +183,6 @@ def input_attributes_common(widget, data, excludes=list(), value=None):
     if datatype is not None:
         converter = lookup_datatype_converter(datatype)
         value = converter.to_form(value)
-    # XXX: get rid of this, we probaly want to have a default datatype
-    #      converter here
-    elif isinstance(value, str):
-        value = value.replace('"', '&quot;')
     autofocus = attr_value('autofocus', widget, data) and 'autofocus' or None
     disabled = attr_value('disabled', widget, data)
     disabled = bool(disabled) and 'disabled' or None
@@ -252,18 +249,22 @@ def display_proxy_renderer(widget, data):
     return rendered
 
 
+def _template_value(value, tag):
+    # A number stays a number, the template might be a numeric format.
+    return value if isinstance(value, Number) else tag.escape(value)
+
+
 @managedprops('template', 'class', 'display_class')
 def generic_display_renderer(widget, data, value=None):
     """Generic display renderer to render a value."""
     if callable(widget.attrs['template']):
         content = widget.attrs['template'](widget, data)
-    elif value is None:
-        value = fetch_value(widget, data)
-        if value in [UNSET, None]:
-            value = ''
-        content = widget.attrs['template'] % value
     else:
-        content = widget.attrs['template'] % value
+        if value is None:
+            value = fetch_value(widget, data)
+            if value in [UNSET, None]:
+                value = ''
+        content = widget.attrs['template'] % _template_value(value, data.tag)
     cssclasses = [
         attr_value('display_class', widget, data),
         f'display-{attr_value("class", widget, data) or "generic"}',

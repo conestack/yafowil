@@ -144,8 +144,8 @@ def input_file_display_renderer(widget, data):
         'div',
         tag(
             'ul',
-            tag('li', tag('strong', filename_message), filename),
-            tag('li', tag('strong', mimetype_message), mimetype),
+            tag('li', tag('strong', filename_message), tag.escape(filename)),
+            tag('li', tag('strong', mimetype_message), tag.escape(mimetype)),
             tag('li', tag('strong', size_message), size),
         ),
         **attrs,
@@ -177,7 +177,7 @@ def file_options_renderer(widget, data):
             or radio_input_class,
         }
         taginput = tag('input', **attrs)
-        text = tag('span', term)
+        text = tag('span', tag.escape(term))
         tags.append(
             tag(
                 'div',
