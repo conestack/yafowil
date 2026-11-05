@@ -251,7 +251,14 @@ def display_proxy_renderer(widget, data):
 
 def _template_value(value, tag):
     # A number stays a number, the template might be a numeric format.
-    return value if isinstance(value, Number) else tag.escape(value)
+    if isinstance(value, Number):
+        return value
+    # A tuple or a dict fills several placeholders of the template.
+    if isinstance(value, tuple):
+        return tuple(_template_value(item, tag) for item in value)
+    if isinstance(value, dict):
+        return {key: _template_value(item, tag) for key, item in value.items()}
+    return tag.escape(value)
 
 
 @managedprops('template', 'class', 'display_class')

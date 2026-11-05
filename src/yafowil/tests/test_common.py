@@ -184,6 +184,29 @@ class TestCommon(YafowilTestCase):
             widget(), '<div class="display-text" id="display-DISPLAY">123.457</div>'
         )
 
+        # A tuple or a dict fills the placeholders of ``template``
+        widget = factory(
+            'text',
+            name='DISPLAY',
+            value=('a & b', 1.5),
+            mode='display',
+            props={'template': '%s: %0.2f'},
+        )
+        self.assertEqual(
+            widget(), '<div class="display-text" id="display-DISPLAY">a &amp; b: 1.50</div>'
+        )
+
+        widget = factory(
+            'text',
+            name='DISPLAY',
+            value={'name': 'a & b', 'count': 2},
+            mode='display',
+            props={'template': '%(name)s: %(count)d'},
+        )
+        self.assertEqual(
+            widget(), '<div class="display-text" id="display-DISPLAY">a &amp; b: 2</div>'
+        )
+
         def mytemplate(widget, data):
             return '<TEMPLATE>%s</TEMPLATE>' % data.value
 
