@@ -2,7 +2,7 @@
 History
 =======
 
-4.2.0 (unreleased)
+4.2.0 (2026-11-09)
 ------------------
 
 - ``Tag`` encodes attribute values after translating them: ``&``, ``<``, ``>``
